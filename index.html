@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Socio L1 — Révision</title><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Socio L1">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#09090b;color:#f4f4f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:#09090bee;backdrop-filter:blur(8px);border-bottom:1px solid #242428;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=search]{flex:1;background:#111113;border:1px solid #242428;border-radius:10px;color:#f4f4f5;padding:9px 12px;font-size:16px;outline:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:#111113;border:1px solid #242428;border-radius:10px;padding:8px 10px;font-size:12px;white-space:nowrap}
+.btn.on{border-color:#3b82f6;color:#60a5fa}
+#res{position:absolute;left:12px;right:12px;top:100%;background:#111113;border:1px solid #242428;border-radius:12px;max-height:60vh;overflow:auto;display:none;box-shadow:0 10px 30px #000a}
+#res div{padding:10px 12px;border-bottom:1px solid #242428;font-size:13px}
+#res small{color:#a1a1aa;display:block}
+main{padding:14px;max-width:900px;margin:auto}
+h2{margin:4px 0 2px;font-size:20px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa}
+.card{background:#111113;border:1px solid #242428;border-radius:14px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:12px;font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;font-weight:500}
+.thesis{border-left:3px solid #3b82f6}
+.card ul{margin:0;padding-left:18px;font-size:14px;color:#d4d4d8}.card li{margin:5px 0}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid;margin-right:6px}
+.p70{color:#34d399;background:#10b98118;border-color:#10b98150}.p20{color:#fbbf24;background:#f59e0b18;border-color:#f59e0b50}.p10{color:#cbd5e1;background:#94a3b818;border-color:#94a3b850}
+a.l{color:#60a5fa;text-decoration:underline;cursor:pointer}
+.list button.item{width:100%;text-align:left;background:#111113;border:1px solid #242428;border-radius:12px;padding:12px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.list .grp{margin:16px 0 4px}
+.bar{height:6px;background:#18181b;border-radius:6px;overflow:hidden;border:1px solid #242428}.bar i{display:block;height:100%;background:#3b82f6;transition:width .3s}
+.tblwrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:640px}th{font:10px ui-monospace,monospace;text-transform:uppercase;color:#a1a1aa;text-align:left;padding:8px;border-bottom:1px solid #242428}td{padding:8px;border-bottom:1px solid #242428;color:#d4d4d8;vertical-align:top}tr[data-go]{cursor:pointer}
+label.ck{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}label.ck input{width:20px;height:20px;accent-color:#3b82f6}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111113;border-top:1px solid #242428;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav button{flex:1;background:none;border:0;padding:12px 4px;font-size:12px;color:#a1a1aa}nav button.act{color:#60a5fa}
+body.recall .recall:not(.rev){filter:blur(6px);background:#27272a;color:transparent;border-radius:4px;cursor:pointer;user-select:none;padding:0 3px}
+body.recall .recall.rev{background:#3b82f61f;border-radius:4px;padding:0 3px;cursor:pointer}
+.recall{transition:filter .18s}
+</style></head><body>
+<header><div class="row" style="position:relative"><input type="search" id="q" placeholder="Rechercher (Kula, anomie, idéal-type…)" autocomplete="off"><button class="btn" id="rb">Rappel actif</button></div>
+<div class="row" style="margin-top:6px;justify-content:flex-end"><button class="btn" id="ra" style="display:none">Tout révéler</button></div><div id="res"></div></header>
+<main></main>
+<nav><button data-v="home">Synthèse</button><button data-v="list">Textes</button><button data-v="check">Checklist</button></nav>
+<script>
+const TEXTS=[
+{id:'morgan',p:70,n:'01',auth:'Morgan',title:'La Société archaïque',year:'1877',courant:'Évolutionnisme unilinéaire',methode:'Comparative / historique à distance',structure:'Progrès technique (arts de subsistance) & passage parenté → État',rupture:'Classe les sociétés sur une échelle unique de progrès',
+thesis:'Toutes les sociétés humaines suivent une {{trajectoire unique et universelle de progrès}}, du simple au complexe, rythmée par les innovations techniques appelées {{« arts de subsistance »}}.',
+blocks:[
+{t:'Stade 1 · {{Sauvagerie}}',l:['{{Cueillette}} (inférieur)','Maîtrise du {{feu et pêche}} (moyen)','Invention de {{l\'arc et la flèche}} (supérieur)']},
+{t:'Stade 2 · {{Barbarie}}',l:['Invention de la {{poterie}} (inférieur)','{{Domestication & agriculture}} (moyen)','{{Fonte du fer}} (supérieur)']},
+{t:'Stade 3 · {{Civilisation}}',l:['{{Écriture phonétique}}','Apparition de {{l\'État}}','{{Propriété privée}} & {{famille monogame}}']},
+{t:'Concepts clés & méthode',l:['{{Societas}} : organisation sociale fondée sur la {{parenté et le clan}}.','{{Civitas}} : organisation politique fondée sur le {{territoire et la propriété}}.','Méthode : {{comparative et historique à distance}} (évolutionnisme spéculatif).']},
+{t:'Limites',l:['{{Ethnocentrisme}} : l\'Occident industriel est posé comme sommet absolu ; vision linéaire réductrice.']}],
+bridges:'Directement critiqué par [[boas|Boas]] (particularisme historique) et dépassé méthodologiquement par [[malinowski|Malinowski]].'},
+{id:'boas',p:70,n:'02',auth:'Boas',title:'Le Potlatch (Indiens Kwakiutl)',year:'1897',courant:'Particularisme historique / Culturalisme',methode:'Enquête de terrain ethnographique',structure:'Histoire locale, prestige et obligations de don (Potlatch)',rupture:'Démolit l\'évolutionnisme de Morgan',
+thesis:'Le potlatch des {{Kwakiutl}} (côte Nord-Ouest du Pacifique) n\'est pas un gaspillage irrationnel, mais une {{institution économique, politique et juridique cohérente}} structurée autour du {{prestige}} et de la {{hiérarchie}}.',
+blocks:[
+{t:'Mécanisme du Potlatch',l:['Cérémonie de {{distribution ou destruction ostentatoire}} de richesses ({{couvertures, cuivres blasonnés, huile}}).','Véritable {{« guerre de propriété »}} : donner massivement oblige le rival à {{rendre avec intérêt}} sous peine de perdre son rang.']},
+{t:'Méthode',l:['{{Travail de terrain rigoureux}} et collecte ethnographique précise contre les schémas évolutionnistes généraux.']},
+{t:'Concepts clés',l:['{{Particularisme historique}} : chaque culture s\'explique par sa propre histoire locale.','{{Relativisme culturel}} : refus de hiérarchiser les cultures entre elles.','{{Don / Contre-don}} : obligation réciproque et compétition agonistique.','{{Prestige & Statut}} : la richesse sert à affirmer son rang social.']}],
+bridges:'Rupture frontale avec [[morgan|Morgan]] ; écho direct avec la Kula de [[malinowski|Malinowski]] et la consommation ostentatoire de [[veblen|Veblen]].'},
+{id:'malinowski',p:70,n:'03',auth:'Malinowski',title:'Les Argonautes du Pacifique occidental',year:'1922',courant:'Fonctionnalisme',methode:'Observation participante',structure:'Interdépendance des institutions (ex. la Kula)',rupture:'Casse l\'anthropologie « en chambre »',
+thesis:'Une société fonctionne comme un {{tout intégré}} où chaque institution remplit une {{fonction précise}} pour maintenir la cohésion du groupe.',
+blocks:[
+{t:'La Kula (Îles Trobriand, Mélanésie)',l:['{{Soulava}} : colliers de coquillages {{rouges}} circulant en {{sens horaire}}.','{{Mwali}} : bracelets de coquillages {{blancs}} circulant en {{sens antihoraire}}.','{{Gimwali}} : troc purement {{utilitaire et marchand}} en parallèle de la Kula.','Fonction : {{sceller des alliances, pacifier et entretenir le lien social}} entre les îles.']},
+{t:'Révolution méthodologique',l:['{{Observation participante}} : immersion longue, apprentissage de la langue locale, partage du quotidien pour saisir {{« le point de vue de l\'indigène »}}, en rupture avec les {{« armchair anthropologists »}}.']}],
+bridges:'Complète [[boas|Boas]] sur l\'échange non utilitaire (synthétisé par {{Marcel Mauss}} comme {{« fait social total »}}) ; oppose l\'immersion de terrain à la spéculation de [[morgan|Morgan]].'},
+{id:'durkheim',p:20,n:'04',auth:'Durkheim',title:'Le Suicide',year:'1897',courant:'Holisme méthodologique',methode:'Statistiques comparatives',structure:'Intégration (liens) + Régulation (normes)',rupture:'Fonde la sociologie contre la psychologie',
+thesis:'Même l\'acte en apparence le plus intime obéit à des {{causes sociales mesurables}}. Le taux social de suicide est un {{fait social}} ({{extérieur}} aux individus et {{coercitif}}) qui s\'explique par d\'autres faits sociaux.',
+blocks:[
+{t:'Méthode',l:['{{Analyse statistique comparative}} ({{variations concomitantes}} selon religion, famille, conjoncture économique).']},
+{t:'Axe 1 · {{Intégration}} (force des liens au groupe)',l:['{{Suicide égoïste}} — DÉFICIT : isolement, individualisme excessif (ex. célibataires).','{{Suicide altruiste}} — EXCÈS : effacement devant le groupe (ex. sacrifice militaire/rituel).']},
+{t:'Axe 2 · {{Régulation}} (encadrement par les normes)',l:['{{Suicide anomique}} — DÉFICIT : dérèglement des normes lors de {{crises ou booms économiques}}.','{{Suicide fataliste}} — EXCÈS : avenir bloqué par une discipline écrasante (ex. esclaves).']}],
+bridges:'Fonde l\'autonomie de la sociologie contre la psychologie ; dialogue méthodologique avec [[dubois|Du Bois]] (statistiques sociales) ; opposition épistémologique avec [[weber|Weber]] (holisme vs sociologie compréhensive).'},
+{id:'weber',p:20,n:'05',auth:'Weber',title:'Remarques préliminaires (Vorbemerkung)',year:'1920',courant:'Sociologie compréhensive / Individualisme méthodologique',methode:'Compréhension du sens & comparatisme',structure:'Rationalisation, ethos économique & calcul rationnel',rupture:'Explique le capitalisme par le sens et les valeurs',
+thesis:'Expliquer pourquoi c\'est en {{Occident}}, et uniquement en Occident, que sont apparus des phénomènes culturels à portée universelle : {{science moderne}}, {{droit rationnel}}, {{État bureaucratique}} et surtout {{capitalisme rationnel moderne}}.',
+blocks:[
+{t:'Capitalisme moderne vs « soif de gain »',l:['Le capitalisme moderne n\'est pas la simple {{« soif de gain »}} (qui existe partout, ex. {{capitalisme d\'aventure}}), mais une recherche disciplinée et renouvelée du profit fondée sur :','{{Calcul rationnel}}','{{Comptabilité en partie double}}','{{Séparation ménage / entreprise}}','{{Travail formellement libre}}']},
+{t:'Concepts clés',l:['{{Rationalisation}} : processus historique de maîtrise du monde par le calcul et la prévision.','{{Ethos économique}} : rôle des conceptions religieuses et valeurs dans la conduite de vie.','{{Idéal-type}} : construction analytique accentuant les traits essentiels d\'un phénomène.']},
+{t:'Méthode',l:['{{Sociologie compréhensive}} (saisir le sens que les acteurs donnent à leurs actions) et {{démarche comparative historique}}.']}],
+bridges:'Opposition épistémologique avec [[durkheim|Durkheim]] (sens subjectif vs faits sociaux extérieurs) ; dialogue avec [[veblen|Veblen]] sur les ressorts culturels du capitalisme.'},
+{id:'simmel',p:10,n:'06',auth:'Simmel',title:'Digression sur l\'étranger',year:'1908',courant:'Sociologie formelle',methode:'Analyse des formes d\'interaction',structure:'Tension proximité/distance dans les interactions',rupture:'Micro-sociologie des formes sociales (l\'étranger)',
+thesis:'L\'étranger n\'est pas le voyageur qui arrive aujourd\'hui et repart demain, mais celui qui {{« arrive aujourd\'hui et reste demain »}}. C\'est une forme sociologique précise faite d\'une synthèse paradoxale de {{proximité et de distance}}.',
+blocks:[
+{t:'Concepts clés',l:['{{Proximité et distance}} : proche spatialement, mais distant socialement et culturellement.','{{Objectivité de l\'étranger}} : non lié par les attaches organiques du groupe, regard libre et impartial ({{arbitre, juge, confident}}).','{{Mobilité}} : absence d\'ancrage foncier → rôle historique dans le {{commerce et la finance}}.','{{Rapport abstrait}} : on partage avec lui des traits généraux humains plutôt que des spécificités locales.']},
+{t:'Méthode',l:['{{Sociologie formelle}} : analyser les formes d\'interactions sociales (conflit, secret, étranger) indépendamment de leurs contenus particuliers.']}],
+bridges:'Micro-sociologie du lien social qui complète le holisme de [[durkheim|Durkheim]] ; dialogue avec [[dubois|Du Bois]] sur la position marginale et l\'altérité urbaine.'},
+{id:'veblen',p:10,n:'07',auth:'Veblen',title:'Les aspects pécuniaires de la vie',year:'1899',courant:'Institutionnalisme économique',methode:'Analyse socio-historique critique',structure:'Compétition statutaire & émulation pécuniaire',rupture:'Réfute l\'homo economicus purement utilitaire',
+thesis:'Dans la société industrielle moderne, la richesse ne sert pas d\'abord à satisfaire des besoins matériels vitaux, mais à {{exhiber son rang social}}. Les normes de goût, de beauté et de respectabilité sont dictées par la {{compétition statutaire}}.',
+blocks:[
+{t:'Concepts clés',l:['{{Classe de loisir (leisure class)}} : élites exemptées du travail productif manuel, imposant les normes de prestige.','{{Émulation pécuniaire}} : comparaison envieuse permanente entre individus pour le statut.','{{Consommation ostentatoire}} : dépenser visiblement pour prouver sa richesse.','{{Loisir ostentatoire}} : exhiber son exemption du travail productif.','{{Gaspillage ostentatoire}} : dépense improductive qui signale l\'abondance.','{{Effet Veblen}} : un bien est d\'autant plus recherché que son prix est élevé.']},
+{t:'Méthode',l:['{{Analyse socio-historique et critique ironique}} des institutions économiques et culturelles.']}],
+bridges:'Transposition moderne du Potlatch de [[boas|Boas]] ; rejoint [[malinowski|Malinowski]] contre l\'économie purement utilitaire ; contraste avec l\'ascétisme rationnel de [[weber|Weber]].'},
+{id:'dubois',p:10,n:'08',auth:'Du Bois',title:'Les Noirs de Philadelphie',year:'1899',courant:'Sociologie empirique urbaine',methode:'Méthodes mixtes (porte-à-porte, stats, cartes)',structure:'Structures historiques, ségrégation & préjugé de couleur',rupture:'Réfute le déterminisme biologique par l\'enquête urbaine',
+thesis:'Les difficultés socio-économiques, la pauvreté et la criminalité dans le {{7e district (Seventh Ward)}} de Philadelphie ne résultent pas d\'une infériorité biologique ou morale, mais de {{facteurs historiques et structurels}} : héritage de l\'esclavage, ségrégation urbaine, exclusion du marché du travail et {{« préjugé de couleur »}}.',
+blocks:[
+{t:'Concepts clés',l:['{{Préjugé de couleur (color prejudice)}} : barrière sociale et raciale ({{ligne de couleur}}) qui bloque l\'accès aux emplois qualifiés et au logement.']},
+{t:'Méthode',l:['{{Méthodes mixtes}} : {{porte-à-porte, statistiques, cartes}}.']}],
+bridges:'Dialogue méthodologique avec [[durkheim|Durkheim]] (statistiques sociales) ; lien avec [[simmel|Simmel]] sur la marginalité et l\'altérité urbaine.'}
+];
+const FILS=[
+['Fil rouge 01','Rupture avec le sens commun, l\'ethnocentrisme et le biologisme','[[boas|Boas]] déconstruit l\'ethnocentrisme de [[morgan|Morgan]] ; [[durkheim|Durkheim]] arrache le suicide à la psychologie ; [[dubois|Du Bois]] pulvérise le {{déterminisme biologique}} par l\'analyse structurelle du racisme.'],
+['Fil rouge 02','L\'économie encastrée dans le social et le prestige','[[boas|Boas]] ({{Potlatch}}), [[malinowski|Malinowski]] ({{Kula}}) et [[veblen|Veblen]] ({{consommation ostentatoire}}) montrent que l\'échange vise le statut et le lien, en contraste avec le {{capitalisme rationnel}} ascétique analysé par [[weber|Weber]].'],
+['Fil rouge 03','L\'invention de la méthode scientifique en socio/anthropo','Comparatisme à distance ([[morgan|Morgan]]) → terrain rigoureux ([[boas|Boas]]) → {{observation participante}} ([[malinowski|Malinowski]]) → statistiques ([[durkheim|Durkheim]]) → {{méthodes mixtes urbaines}} ([[dubois|Du Bois]]) → {{sociologie compréhensive}} ([[weber|Weber]]).'],
+['Fil rouge 04','L\'individu, le groupe et la marge dans la modernité','Comment tenir ensemble dans les sociétés modernes ? [[durkheim|Durkheim]] ({{intégration / anomie}}), [[simmel|Simmel]] ({{l\'étranger, proximité et distance}}) et [[dubois|Du Bois]] ({{ségrégation urbaine et ligne de couleur}}).']
+];
+</script><script>
+const $=s=>document.querySelector(s);
+const byId=Object.fromEntries(TEXTS.map(t=>[t.id,t]));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=s=>esc(s).replace(/\{\{(.+?)\}\}/g,'<span class="recall">$1</span>').replace(/\[\[(\w+)\|(.+?)\]\]/g,'<a class="l" data-go="$1">$2</a>');
+const plain=s=>s.replace(/\{\{|\}\}/g,'').replace(/\[\[\w+\|(.+?)\]\]/g,'$1');
+const pc=p=>'p'+p;
+const LBL={70:'70% · Vus en TD — à maîtriser à fond',20:'20% · Piliers L1 — thèse & méthode',10:'10% · Bonus — 1 thèse + 2 concepts'};
+const KEY='socio_8textes_checklist_v1',STEPS=[['read','Fiche lue & thèse maîtrisée'],['recall','Mode Rappel Actif validé'],['links','Liens transversaux maîtrisés']];
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let filter='all',view='home';
+function prog(p){const ids=[];TEXTS.filter(t=>!p||t.p==p).forEach(t=>STEPS.forEach(s=>ids.push(t.id+'-'+s[0])));const c=ids.filter(i=>saved[i]).length;return{c,n:ids.length,pct:Math.round(100*c/ids.length)}}
+function home(){
+ const rows=TEXTS.map(t=>`<tr data-go="${t.id}"><td><b>${t.n}. ${t.auth}</b> <span class="recall">${t.year}</span></td><td><span class="recall">${fmt(t.courant)}</span></td><td><span class="recall">${fmt(t.methode)}</span></td><td><span class="recall">${fmt(t.structure)}</span></td><td><span class="recall">${fmt(t.rupture)}</span></td></tr>`).join('');
+ return `<span class="mono">Sociologie Générale · L1 · 8 textes</span><h2>Synthèse & fils rouges</h2>
+ <div class="card"><div style="display:flex;height:6px;border-radius:6px;overflow:hidden"><i style="width:70%;background:#10b981"></i><i style="width:20%;background:#f59e0b"></i><i style="width:10%;background:#94a3b8"></i></div><div class="mono" style="display:flex;justify-content:space-between;margin-top:6px"><span>70% Cœur</span><span>20% Piliers</span><span>10% Bonus</span></div></div>
+ <div class="card tblwrap"><table><thead><tr><th>Auteur & date</th><th>Courant</th><th>Méthode</th><th>Ce qui structure</th><th>Rupture majeure</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <h3 class="mono">4 fils rouges de partiel</h3>`+FILS.map(f=>`<div class="card"><div class="mono" style="color:#60a5fa">${f[0]}</div><b>${esc(f[1])}</b><p style="font-size:14px;color:#d4d4d8;margin:6px 0 0">${fmt(f[2])}</p></div>`).join('')}
+function list(){
+ let h=`<h2>Les 8 textes</h2><div class="row" style="margin:8px 0">`+[['all','Tous'],['70','70%'],['20','20%'],['10','10%']].map(f=>`<button class="btn ${filter==f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')+'</div><div class="list">';
+ [70,20,10].filter(p=>filter=='all'||filter==p).forEach(p=>{h+=`<div class="mono grp ${pc(p)}" style="background:none;border:0">${LBL[p]}</div>`;TEXTS.filter(t=>t.p==p).forEach(t=>{h+=`<button class="item" data-go="${t.id}"><span>${t.n}. ${t.auth} — <i>${esc(t.title)}</i></span><span class="tag ${pc(p)}">${p}%</span></button>`})});
+ return h+'</div>'}
+function text(t){
+ return `<span class="tag ${pc(t.p)}">Priorité ${LBL[t.p]}</span><span class="mono recall" style="color:#60a5fa">${fmt(t.courant)}</span>
+ <h2>${t.auth} — <i style="font-weight:400;color:#d4d4d8">${esc(t.title)}</i> <span class="recall mono" style="font-size:13px">${t.year}</span></h2>
+ <div class="card thesis"><h3 style="color:#60a5fa">Thèse centrale</h3><div style="font-size:15px">${fmt(t.thesis)}</div></div>`
+ +t.blocks.map(b=>`<div class="card"><h3>${fmt(b.t)}</h3><ul>${b.l.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div>`).join('')
+ +`<div class="card"><h3>Ponts</h3><div style="font-size:14px;color:#d4d4d8">${fmt(t.bridges)}</div></div>`
+ +`<div class="card"><h3>Suivi</h3>${STEPS.map(s=>`<label class="ck"><input type="checkbox" data-ck="${t.id}-${s[0]}" ${saved[t.id+'-'+s[0]]?'checked':''}>${s[1]}</label>`).join('')}</div>`}
+function check(){
+ const g=prog(),g7=prog(70);
+ let h=`<div class="row" style="justify-content:space-between"><h2>Checklist</h2><button class="btn" id="reset">Réinitialiser</button></div>
+ <div class="card"><div class="row" style="justify-content:space-between;font-size:13px"><span>Avancement global (${g.c}/${g.n})</span><b>${g.pct}%</b></div><div class="bar"><i style="width:${g.pct}%"></i></div><div class="row" style="justify-content:space-between;font-size:13px;margin-top:12px"><span>Bloc prioritaire 70%</span><b style="color:#34d399">${g7.pct}%</b></div><div class="bar"><i style="width:${g7.pct}%;background:#10b981"></i></div></div>`;
+ [70,20,10].forEach(p=>{h+=`<div class="mono ${pc(p)}" style="background:none;border:0;margin-top:14px">${LBL[p]}</div>`;TEXTS.filter(t=>t.p==p).forEach(t=>{h+=`<div class="card"><b style="font-size:14px">${t.n}. ${t.auth} (${t.year})</b>`+STEPS.map(s=>`<label class="ck"><input type="checkbox" data-ck="${t.id}-${s[0]}" ${saved[t.id+'-'+s[0]]?'checked':''}>${s[1]}</label>`).join('')+'</div>'})});
+ return h}
+function render(){
+ const m=$('main');
+ m.innerHTML=view=='home'?home():view=='list'?list():view=='check'?check():text(byId[view]);
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v==(byId[view]?'list':view)));
+ window.scrollTo(0,0)}
+function go(v){view=v;render()}
+document.addEventListener('click',e=>{
+ const r=e.target.closest('.recall');
+ if(document.body.classList.contains('recall')&&r){r.classList.toggle('rev');e.stopPropagation();return}
+ const g=e.target.closest('[data-go]');if(g){$('#res').style.display='none';go(g.dataset.go);return}
+ const v=e.target.closest('nav button');if(v){go(v.dataset.v);return}
+ const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
+ if(e.target.id=='reset'&&confirm('Tout décocher ?')){saved={};localStorage.setItem(KEY,'{}');render()}
+},true);
+document.addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;saved[k]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){}if(view=='check')render()});
+$('#rb').onclick=()=>{const on=document.body.classList.toggle('recall');$('#rb').classList.toggle('on',on);$('#ra').style.display=on?'':'none';if(!on)document.querySelectorAll('.rev').forEach(x=>x.classList.remove('rev'))};
+let all=false;$('#ra').onclick=()=>{all=!all;document.querySelectorAll('.recall').forEach(x=>x.classList.toggle('rev',all));$('#ra').textContent=all?'Tout masquer':'Tout révéler'};
+const IDX=TEXTS.map(t=>({t,txt:plain([t.auth,t.title,t.year,t.courant,t.methode,t.structure,t.rupture,t.thesis,t.bridges,...t.blocks.flatMap(b=>[b.t,...b.l])].join(' | '))}));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+$('#q').addEventListener('input',e=>{
+ const q=norm(e.target.value.trim()),R=$('#res');if(q.length<2){R.style.display='none';return}
+ const out=[];IDX.forEach(({t,txt})=>{const n=norm(txt),i=n.indexOf(q);if(i>=0){const s=Math.max(0,i-40);out.push(`<div data-go="${t.id}"><b>${t.n}. ${t.auth}</b><small>…${esc(txt.slice(s,i+70))}…</small></div>`)}});
+ R.innerHTML=out.join('')||'<div>Aucun résultat</div>';R.style.display='block'});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();
+</script></body></html>
